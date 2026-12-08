@@ -1,4 +1,4 @@
-// uji.cpp - Pengujian Otomatis Modul SiPus (22 Kasus Uji F1-F8 & Fitur Tambahan)
+// uji.cpp - Pengujian Otomatis Modul SiPus (24 Kasus Uji F1-F8 & Fitur Tambahan)
 // Pengujian Silang:
 //   - Kasus Uji Modul Buku (F1, F5, F6) disusun oleh Aura Yoshua Eka Putra Sarwanta (Mhs B)
 //   - Kasus Uji Modul Anggota, Transaksi, Laporan (F2, F3, F4, F7, F8) disusun oleh Putu Surya Giri Natha (Mhs A)
@@ -69,11 +69,9 @@ int main() {
         "U13 [F1/F3] Hapus buku yang masih dipinjam ditolak");
 
     // --- F4: Pengembalian Buku & Perhitungan Denda ---
-    // Transaksi #1: pinjam 1/11/2026, kembali 8/11/2026 (7 hari -> tepat waktu, denda Rp0)
     cek(kembalikanBuku(trx, buku, anggota, 1, {8, 11, 2026})
         && trx.data[0].denda == 0 && trx.data[0].selesai,
         "U14 [F4] Pengembalian tepat waktu (7 hari) menghasilkan denda Rp0");
-    // Transaksi #2: pinjam 2/11/2026, kembali 14/11/2026 (12 hari -> terlambat 5 hari -> Rp5.000)
     cek(kembalikanBuku(trx, buku, anggota, 2, {14, 11, 2026})
         && trx.data[1].denda == 5000,
         "U15 [F4] Pengembalian terlambat 5 hari menghasilkan denda Rp5.000");
@@ -112,34 +110,34 @@ int main() {
     // --- F7 & F8: Rekap 2D & Fungsi Rekursif ---
     int rekap[JML_KATEGORI][JML_BULAN];
     isiRekap(trx, buku, rekap);
-    // Kategori 0 (Pemrograman): Jan=1 (BK-001), Nov=2 (BK-001, BK-002)
-    // Kategori 1 (Basis Data): Nov=1 (BK-003)
     cek(rekap[0][0] == 1 && rekap[0][10] == 2 && rekap[1][10] == 1,
         "U20 [F7] Rekap array 2D kategori x bulan terisi akurat");
 
-    // Total denda: Rp0 + Rp5.000 + Rp0 + Rp3.000 = Rp8.000
     int totDenda = totalDendaRekursif(trx.data, trx.n);
     cek(totDenda == 8000,
         "U21 [F8] Total denda rekursif akurat (Rp8.000)");
 
-    // --- Fitur Tambahan (a): Simpan & Muat Berkas (<fstream>) + Bebaskan Memori ---
-    bool okSimpan = simpanData(buku, anggota, trx, "/tmp/uji_sipus");
+    // --- Fitur Tambahan (a): Simpan & Muat Berkas (<fstream>) ---
+    bool okSimpan = simpanData(buku, anggota, trx, "uji_sipus_tmp");
     DaftarBuku bMuat; DaftarAnggota aMuat; DaftarTransaksi tMuat;
     inisialisasi(bMuat, 2); inisialisasi(aMuat, 2); inisialisasi(tMuat, 2);
-    bool okMuat = muatData(bMuat, aMuat, tMuat, "/tmp/uji_sipus");
+    bool okMuat = muatData(bMuat, aMuat, tMuat, "uji_sipus_tmp");
     cek(okSimpan && okMuat && bMuat.n == buku.n && aMuat.n == anggota.n && tMuat.n == trx.n,
         "U22 [Bonus] Simpan & muat berkas <fstream> mempertahankan seluruh data");
 
-    // Bersihkan file uji sementara
-    remove("/tmp/uji_sipus_buku.txt");
-    remove("/tmp/uji_sipus_anggota.txt");
-    remove("/tmp/uji_sipus_transaksi.txt");
+    remove("uji_sipus_tmp_buku.txt");
+    remove("uji_sipus_tmp_anggota.txt");
+    remove("uji_sipus_tmp_transaksi.txt");
 
-    // Bebaskan seluruh memori dinamis
+    // --- U23: Hapus Buku Berhasil Setelah Semua Peminjaman Dikembalikan ---
+    cek(hapusBukuAman(buku, trx, "BK-001") && cariKode(buku, "BK-001") == nullptr,
+        "U23 [F1/F4] Hapus buku berhasil setelah seluruh transaksi dikembalikan");
+
+    // --- U24: Bebaskan Seluruh Memori Dinamis ---
     bebaskan(bMuat); bebaskan(aMuat); bebaskan(tMuat);
     bebaskan(buku);  bebaskan(anggota); bebaskan(trx);
     cek(buku.data == nullptr && anggota.data == nullptr && trx.data == nullptr,
-        "U23 [Memori] Seluruh pointer array dinamis dibebaskan (nullptr)");
+        "U24 [Memori] Seluruh pointer array dinamis dibebaskan (nullptr)");
 
     cout << "\nRingkasan: " << lulus << " LULUS, " << gagal << " GAGAL\n";
     return (gagal == 0) ? 0 : 1;
