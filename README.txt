@@ -30,10 +30,6 @@ PERINTAH KOMPILASI (GCC / MinGW - C++17, tanpa warning -Wall)
 2. Kompilasi Program Pengujian Otomatis:
    g++ -std=c++17 -Wall -Wextra uji.cpp buku.cpp anggota.cpp transaksi.cpp -o uji
 
-3. Kompilasi dengan AddressSanitizer (Pengujian Memori):
-   g++ -std=c++17 -Wall -Wextra -g -fsanitize=address main.cpp buku.cpp anggota.cpp transaksi.cpp -o sipus_asan
-   g++ -std=c++17 -Wall -Wextra -g -fsanitize=address uji.cpp buku.cpp anggota.cpp transaksi.cpp -o uji_asan
-
 CARA MENJALANKAN PROGRAM
 ------------------------
 - Linux / macOS:
